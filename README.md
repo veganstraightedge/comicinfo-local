@@ -91,8 +91,6 @@ script/setup  # bundle install
 script/test   # specs and RuboCop
 ```
 
-Until the adapters' `recorder:` argument is released, the Gemfile takes them from their checkouts next to this one.
-
 ## License
 
 [MIT](LICENSE.md)
