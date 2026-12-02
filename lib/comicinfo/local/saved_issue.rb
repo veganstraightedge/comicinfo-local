@@ -63,6 +63,17 @@ module ComicInfo
         [comic_vine, grand_comics_database].compact
       end
 
+      # The year the issue's series began, or nil when the provider doesn't say
+      def series_start_year
+        year = case provider
+               when 'comic_vine'            then comic_vine_volume[:start_year]
+               when 'grand_comics_database' then body[:series_name].to_s[/\((\d{4}) series\)/, 1]
+               when 'metron'                then body.dig(:series, :year_began)
+               end
+
+        Integer year.to_s, 10, exception: false
+      end
+
       # The cover date as the provider writes it, usually "2012-03-01"
       def cover_date
         case provider
