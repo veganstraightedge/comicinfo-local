@@ -34,6 +34,46 @@ RSpec.describe ComicInfo::Local::Record do
     end
   end
 
+  describe '#to_yaml' do
+    it 'is the record as YAML, with string keys' do
+      yaml = YAML.safe_load record.to_yaml
+
+      expect(yaml['id']).to eq 'metron-31660'
+      colorist = { 'value' => 'Fiona Staples', 'sources' => { 'grand_comics_database' => 'Fiona Staples' } }
+
+      expect(yaml.dig('fields', 'colorist')).to eq colorist
+    end
+  end
+
+  describe '#to_json' do
+    it 'is the record as pretty JSON' do
+      json = JSON.parse record.to_json
+
+      expect(json['id']).to eq 'metron-31660'
+      expect(record.to_json).to start_with "{\n  \"id\": \"metron-31660\""
+      expect(record.to_json).to end_with "}\n"
+    end
+  end
+
+  describe '#to_markdown' do
+    let(:markdown) { record.to_markdown }
+
+    it 'has the record as YAML front matter' do
+      front_matter = YAML.safe_load markdown[/\A---\n(.*?)\n---\n/m, 1]
+
+      expect(front_matter['id']).to eq 'metron-31660'
+    end
+
+    it 'has the issue’s heading, title and summary, and credits each provider' do
+      body = markdown.split("\n---\n", 2).last
+
+      expect(body).to start_with "\n# Saga (2012) #1: Chapter One\n\nTwo soldiers"
+      expect(body).to end_with <<~MARKDOWN
+        Details from [Metron](https://metron.cloud/issue/saga-2012-1/) and [Grand Comics Database](https://www.comics.org/issue/911609/).
+      MARKDOWN
+    end
+  end
+
   describe '#path' do
     it 'is the series, named with the year it began, then the number, zero-padded' do
       expect(record.path).to eq 'series/saga-2012/001'

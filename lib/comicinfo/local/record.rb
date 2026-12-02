@@ -1,4 +1,6 @@
+require 'json'
 require 'stringex'
+require 'yaml'
 
 module ComicInfo
   class Local
@@ -35,13 +37,31 @@ module ComicInfo
       # - linked_ids: every linked issue's
       # - sources: each provider's ID, name and page, for the credit
       # - fields: each filled field's merged value, and what each provider said
+      #
+      # Its keys are in that order, so the written files read top down.
       def to_h
         {
-          fields:,
           id:         linked_issues.saved_issues.first.local_id,
           linked_ids: linked_issues.saved_issues.map(&:local_id),
-          sources:
+          sources:,
+          fields:
         }
+      end
+
+      # The record as YAML, with string keys
+      def to_yaml = YAML.dump(string_keyed)
+
+      # The record as pretty JSON
+      def to_json(*) = "#{JSON.pretty_generate to_h}\n"
+
+      # The record as YAML front matter, then the issue's heading, title and summary, and the credit
+      def to_markdown
+        <<~MARKDOWN
+          #{to_yaml.chomp}
+          ---
+
+          #{markdown_body}
+        MARKDOWN
       end
 
       # Where the record is written under the root, without an extension, such as series/saga-2012/001:
@@ -53,6 +73,30 @@ module ComicInfo
       attr_reader :linked_issues
 
       def issue = linked_issues.issue
+
+      # The record with string keys, as JSON has them
+      def string_keyed = JSON.parse(JSON.generate(to_h))
+
+      def markdown_body
+        heading  = linked_issues.match.heading
+        title    = issue.title.strip
+        summary  = issue.summary.strip
+        headline = title.empty? ? heading : "#{heading}: #{title}"
+
+        [
+          "# #{headline}",
+          (summary unless summary.empty?),
+          "Details from #{credit_links}."
+        ].compact.join "\n\n"
+      end
+
+      # Each provider's name, linked to the issue's page on its site, joined as a sentence
+      def credit_links
+        links = sources.map { |source| source[:url] ? "[#{source[:name]}](#{source[:url]})" : source[:name] }
+        return links.first if links.one?
+
+        "#{links[..-2].join ', '} and #{links.last}"
+      end
 
       # Each provider's ID, name and the issue's page on its site
       def sources
