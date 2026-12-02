@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
 - The gem's scaffolding: `ComicInfo::Local`, scripts, RSpec and RuboCop
 - `ComicInfo::Local.new(root:)`: the folder responses are saved in. Without one, it's `COMICINFO_LOCAL_ROOT`, or else `comicinfo-local` in `XDG_DATA_HOME`, or else in `~/.local/share`
