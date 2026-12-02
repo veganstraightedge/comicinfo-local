@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The gem's scaffolding: `ComicInfo::Local`, scripts, RSpec and RuboCop
 - `ComicInfo::Local.new(root:)`: the folder responses are saved in. Without one, it's `COMICINFO_LOCAL_ROOT`, or else `comicinfo-local` in `XDG_DATA_HOME`, or else in `~/.local/share`
 - `ComicInfo::Local#recorder(provider)`: saves what a provider answers under the root, for its adapter gem's `recorder:` argument
-- `ComicInfo::Local#issue(match)`: a saved issue, as a `ComicInfo::Issue` read as its provider's gem reads it, for a match ID such as `metron-31660`, `comic_vine-140529` or `grand_comics_database-911609`. A Comic Vine issue is read with its saved volume, for its publisher, start year and issue count
-- `ComicInfo::Local#matches(issue)`: each saved issue with the issue's number in a series whose name contains its series, ignoring case and leading zeros, ranked by `issue.rank`. Each match's details credit its provider
-- `ComicInfo::Local#issue_at(url)`: the saved issue whose page on its provider's site is the URL, or `nil`
+- `ComicInfo::Local#issue(match)`: a saved issue, as a `ComicInfo::Issue` read as its provider's gem reads it, for a match ID such as `metron-31660`, `comic_vine-140529` or `grand_comics_database-911609`. A Comic Vine issue is read with its saved volume, for its publisher, start year and issue count. An issue Metron links to saved Comic Vine and GCD issues, by its `cv_id` and `gcd_id`, is merged: Metron's, with blanks filled from Comic Vine's, then the GCD's. Any linked issue's ID gives the same merged issue
+- `ComicInfo::Local#matches(issue)`: each saved issue with the issue's number in a series whose name contains its series, ignoring case and leading zeros, ranked by `issue.rank`. Linked issues are one match, with the preferred provider's ID, and its details credit every provider
+- `ComicInfo::Local#issue_at(url)`: the saved issue whose page on any linked provider's site is the URL, merged, or `nil`
 - `ComicInfo::Local#missing_details(issue)`: asks for a Series and a Number when either is blank
 - `ComicInfo::Local#name` and `#home_url`: "comicinfo-local" and its GitHub page
 - `ComicInfo::Local::Store#ids`: the IDs saved for a provider's resource, searches left out

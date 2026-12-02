@@ -24,9 +24,6 @@ module ComicInfo
       # The ID comicinfo-local's matches have, such as metron-31660
       def local_id = "#{provider}-#{id}"
 
-      # Whether the provider's answer about the issue is saved
-      def saved? = !response.nil?
-
       # Everything the provider said about the issue, as a ComicInfo::Issue
       def issue
         @issue ||= case provider
@@ -36,21 +33,43 @@ module ComicInfo
                    end
       end
 
-      # The issue as a match, for a person to pick
+      # The issue as a match, for a person to pick. ComicInfo::Local::LinkedIssues gives its details.
       def match
-        year       = issue.year.positive? ? " (#{issue.year})" : ''
-        details    = [PROVIDER_NAMES[provider], "Cover date #{cover_date || 'unknown'}"].join ' · '
-        title      = present issue.title
-        site_url   = issue.web_links.first
+        year     = issue.year.positive? ? " (#{issue.year})" : ''
+        title    = present issue.title
+        site_url = issue.web_links.first
 
         Match.new(cover_date:,
-                  details:,
                   heading:    "#{issue.series}#{year} ##{issue.number}",
                   id:         local_id,
                   number:     issue.number,
                   series:     issue.series,
                   site_url:,
                   title:)
+      end
+
+      # The provider's name, for the credit
+      def provider_name = PROVIDER_NAMES[provider]
+
+      # The comicinfo-local IDs of other providers' issues the provider says are this one.
+      #
+      # Only Metron says: its issues have Comic Vine's and the GCD's IDs.
+      def linked_ids
+        return [] unless provider == 'metron'
+
+        comic_vine            = "comic_vine-#{body[:cv_id]}" if body[:cv_id]
+        grand_comics_database = "grand_comics_database-#{body[:gcd_id]}" if body[:gcd_id]
+
+        [comic_vine, grand_comics_database].compact
+      end
+
+      # The cover date as the provider writes it, usually "2012-03-01"
+      def cover_date
+        case provider
+        when 'comic_vine'            then present body.dig(:results, :cover_date)
+        when 'grand_comics_database' then key_date
+        when 'metron'                then present body[:cover_date]
+        end
       end
 
       private
@@ -67,15 +86,6 @@ module ComicInfo
 
       # The provider's saved response, parsed
       def body = response.body
-
-      # The cover date as the provider writes it, usually "2012-03-01"
-      def cover_date
-        case provider
-        when 'comic_vine'            then present body.dig(:results, :cover_date)
-        when 'grand_comics_database' then key_date
-        when 'metron'                then present body[:cover_date]
-        end
-      end
 
       # The GCD's key date without its unknown parts, so 2012-03-00 is 2012-03
       def key_date

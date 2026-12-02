@@ -5,6 +5,7 @@ require 'comicinfo/metron'
 require_relative 'local/comic_vine_url'
 require_relative 'local/errors'
 require_relative 'local/grand_comics_database_url'
+require_relative 'local/linked_issues'
 require_relative 'local/key'
 require_relative 'local/metron_url'
 require_relative 'local/recorder'
@@ -50,41 +51,61 @@ module ComicInfo
     # Each saved issue with the issue's number in a series whose name contains its series, best first.
     #
     # Case is ignored in series names, and leading zeros in numbers, so "saga" #001 finds Saga #1.
+    # Issues Metron links to other providers' saved issues are one match, with Metron's ID.
     def matches issue
       series = issue.series.strip.downcase
       number = normalized_number issue.number
 
-      found = saved_issues.select do |saved|
-        saved.issue.series.downcase.include?(series) && normalized_number(saved.issue.number) == number
+      found = linked_issues.select do |linked|
+        linked.saved_issues.any? do |saved|
+          saved.issue.series.downcase.include?(series) && normalized_number(saved.issue.number) == number
+        end
       end
 
       issue.rank found.map(&:match)
     end
 
-    # Everything saved about the match's issue, as a ComicInfo::Issue, read as its provider's gem reads it
+    # Everything saved about the match's issue, as a ComicInfo::Issue: what its preferred provider
+    # said, with blanks filled from the issues it's linked to, each read as its provider's gem reads it.
+    # Metron is preferred, then Comic Vine, then the GCD.
     def issue match
-      provider, id = provider_and_id match.id
+      provider_and_id match.id # raises InvalidIssueIDError for an ID that isn't comicinfo-local's
 
-      saved = SavedIssue.new(provider:, id:, store:)
-      raise NotSavedError, match.id unless saved.saved?
+      linked = linked_issues.find { it.include? match.id }
+      raise NotSavedError, match.id unless linked
 
-      saved.issue
+      linked.issue
     end
 
-    # The saved issue whose page on its provider's site is url, as a ComicInfo::Issue, or nil when
+    # The saved issue whose page on its provider's site is url, merged as #issue merges it, or nil when
     # no saved issue has that page. A trailing slash is ignored.
     def issue_at url
-      page  = url.to_s.strip.delete_suffix '/'
-      saved = saved_issues.find do |saved_issue|
-        saved_issue.issue.web_links.any? { it.delete_suffix('/') == page }
+      page   = url.to_s.strip.delete_suffix '/'
+      linked = linked_issues.find do |candidate|
+        candidate.web_links.any? { it.delete_suffix('/') == page }
       end
 
-      saved&.issue
+      linked&.issue
     end
 
     private
 
     attr_reader :store
+
+    # Every saved issue, linked to the other providers' saved issues Metron says are the same one
+    def linked_issues
+      all       = saved_issues
+      unclaimed = all.to_h { [it.local_id, it] }
+
+      all.filter_map do |saved_issue|
+        next unless unclaimed.key? saved_issue.local_id
+
+        local_ids    = [saved_issue.local_id, *saved_issue.linked_ids]
+        saved_issues = local_ids.filter_map { unclaimed.delete it }
+
+        LinkedIssues.new(saved_issues:)
+      end
+    end
 
     # Every issue saved from every provider
     def saved_issues

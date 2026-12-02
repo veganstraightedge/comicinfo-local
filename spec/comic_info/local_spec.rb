@@ -81,7 +81,7 @@ RSpec.describe ComicInfo::Local do
       issue   = ComicInfo.load fixture_path('saga_1.xml')
       matches = local.matches issue
 
-      expect(matches.map(&:id)).to eq %w[metron-31660 grand_comics_database-911609]
+      expect(matches.map(&:id)).to eq %w[metron-31660]
       match = matches.first
       expect(match).to be_a ComicInfo::Match
       expect(match.heading).to eq 'Saga (2012) #1'
@@ -89,8 +89,14 @@ RSpec.describe ComicInfo::Local do
       expect(match.number).to eq '1'
       expect(match.title).to eq 'Chapter One'
       expect(match.cover_date).to eq '2012-03-01'
-      expect(match.details).to eq 'Metron · Cover date 2012-03-01'
       expect(match.site_url).to eq 'https://metron.cloud/issue/saga-2012-1/'
+    end
+
+    it 'is one match for an issue Metron links to other providers’ saved issues, crediting each' do
+      issue = ComicInfo.load fixture_path('saga_1.xml')
+      match = local.matches(issue).first
+
+      expect(match.details).to eq 'Metron, Grand Comics Database · Cover date 2012-03-01'
     end
 
     it 'is a saved Comic Vine issue, with its volume' do
@@ -103,21 +109,28 @@ RSpec.describe ComicInfo::Local do
       expect(match.details).to eq 'Comic Vine · Cover date 2007-10-01'
     end
 
-    it 'is a saved Grand Comics Database issue' do
+    it 'is a saved Grand Comics Database issue no Metron issue links to' do
+      root = Dir.mktmpdir
+      raw  = File.join root, 'raw'
+      FileUtils.mkdir_p raw
+      FileUtils.cp_r fixture_path('root/raw/grand_comics_database'), raw
+
       issue = ComicInfo.load fixture_path('saga_1.xml')
-      match = local.matches(issue).last
+      match = described_class.new(root:).matches(issue).first
 
       expect(match.id).to eq 'grand_comics_database-911609'
       expect(match.heading).to eq 'Saga (2012) #1'
       expect(match.cover_date).to eq '2012-03'
       expect(match.details).to eq 'Grand Comics Database · Cover date 2012-03'
       expect(match.site_url).to eq 'https://www.comics.org/issue/911609/'
+    ensure
+      FileUtils.remove_entry root
     end
 
     it 'ignores case in the series and leading zeros in the number' do
       issue = ComicInfo.load fixture_path('saga_001_lowercase.xml')
 
-      expect(local.matches(issue).map(&:id)).to eq %w[metron-31660 grand_comics_database-911609]
+      expect(local.matches(issue).map(&:id)).to eq %w[metron-31660]
     end
 
     it 'is nothing when no saved issue has the number' do
@@ -179,13 +192,19 @@ RSpec.describe ComicInfo::Local do
       expect(found.count).to eq 1
     end
 
-    it 'is a saved Grand Comics Database issue, read as comicinfo-grand_comics_database reads it' do
-      match = ComicInfo::Match.new id: 'grand_comics_database-911609', heading: 'Saga #1', series: 'Saga'
+    it 'fills what Metron leaves blank from the issues it links to' do
+      match = ComicInfo::Match.new id: 'metron-31660', heading: 'Saga (2012) #1', series: 'Saga'
       found = local.issue match
 
-      expect(found.series).to eq 'Saga'
-      expect(found.number).to eq '1'
-      expect(found.web_links).to eq ['https://www.comics.org/issue/911609/']
+      expect(found.title).to eq 'Chapter One'
+      expect(found.colorist).to eq 'Fiona Staples'
+    end
+
+    it 'is the same merged issue for any linked issue’s ID' do
+      metron = ComicInfo::Match.new id: 'metron-31660', heading: 'Saga (2012) #1', series: 'Saga'
+      linked = ComicInfo::Match.new id: 'grand_comics_database-911609', heading: 'Saga #1', series: 'Saga'
+
+      expect(local.issue(linked).to_h).to eq local.issue(metron).to_h
     end
 
     it 'raises when the issue was never saved' do
