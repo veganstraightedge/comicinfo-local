@@ -1,5 +1,6 @@
 require 'comicinfo'
 require 'comicinfo/metron'
+require_relative 'local/comic_vine_url'
 require_relative 'local/errors'
 require_relative 'local/key'
 require_relative 'local/metron_url'
