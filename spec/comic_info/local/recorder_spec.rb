@@ -45,6 +45,16 @@ RSpec.describe ComicInfo::Local::Recorder do
     expect(store.read(key:).body).to eq status_code: 1
   end
 
+  it 'saves what the Grand Comics Database answers' do
+    recorder = described_class.new(provider: 'grand_comics_database', store:)
+
+    recorder.record url: 'https://www.comics.org/api/issue/911609/?format=json', body: { number: '1' }
+
+    key = ComicInfo::Local::Key.new provider: 'grand_comics_database', resource: 'issue', id: '911609'
+
+    expect(store.read(key:).body).to eq number: '1'
+  end
+
   it 'refuses a provider it does not know' do
     expect { described_class.new provider: 'marvel', store: }.to raise_error ArgumentError, 'Unknown provider: marvel'
   end

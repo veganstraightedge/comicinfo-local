@@ -19,7 +19,7 @@ module ComicInfo
     FOLDER = 'comicinfo-local'.freeze
 
     # The providers whose responses are saved, by the names of their folders
-    PROVIDERS = %w[metron comic_vine].freeze
+    PROVIDERS = %w[metron comic_vine grand_comics_database].freeze
 
     attr_reader :root
 

@@ -1,4 +1,5 @@
 require_relative 'comic_vine_url'
+require_relative 'grand_comics_database_url'
 require_relative 'metron_url'
 require_relative 'response'
 
@@ -34,8 +35,9 @@ module ComicInfo
 
       def key_for url
         case provider
-        when 'comic_vine' then ComicVineURL.new(url).key
-        when 'metron'     then MetronURL.new(url).key
+        when 'comic_vine'            then ComicVineURL.new(url).key
+        when 'grand_comics_database' then GrandComicsDatabaseURL.new(url).key
+        when 'metron'                then MetronURL.new(url).key
         end
       end
     end
