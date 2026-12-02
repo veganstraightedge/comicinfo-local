@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'comicinfo'
 require 'comicinfo/comic_vine'
 require 'comicinfo/grand_comics_database'
@@ -89,9 +90,38 @@ module ComicInfo
       linked&.issue
     end
 
+    # Writes each saved issue's merged record under series/, as YAML, JSON and Markdown, such as
+    # series/saga-2012/001.yml, and returns their paths under the root.
+    #
+    # series/ is made again from raw/ each time: what was in it before is removed first.
+    def write_records
+      series = File.join root, 'series'
+      FileUtils.rm_rf series
+
+      linked_issues.flat_map do |linked|
+        record = Record.new(linked_issues: linked)
+
+        [
+          write_file(path: "#{record.path}.yml", text: record.to_yaml),
+          write_file(path: "#{record.path}.json", text: record.to_json),
+          write_file(path: "#{record.path}.md", text: record.to_markdown)
+        ]
+      end
+    end
+
     private
 
     attr_reader :store
+
+    # Writes text to path under the root, making its folder, and returns path
+    def write_file path:, text:
+      full_path = File.join root, path
+
+      FileUtils.mkdir_p File.dirname(full_path)
+      File.write full_path, text
+
+      path
+    end
 
     # Every saved issue, linked to the other providers' saved issues Metron says are the same one
     def linked_issues

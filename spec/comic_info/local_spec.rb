@@ -147,6 +147,46 @@ RSpec.describe ComicInfo::Local do
     end
   end
 
+  describe '#write_records' do
+    let(:root)  { Dir.mktmpdir }
+    let(:local) { described_class.new(root:) }
+
+    before { FileUtils.cp_r fixture_path('root/raw'), root }
+
+    after { FileUtils.remove_entry root }
+
+    it 'writes each issue’s merged record as YAML, JSON and Markdown under series/' do
+      written = local.write_records
+
+      expect(written).to eq %w[
+        series/saga-2012/001.yml
+        series/saga-2012/001.json
+        series/saga-2012/001.md
+        series/cory-doctorows-futuristic-tales-of-the-here-and-now-2007/001.yml
+        series/cory-doctorows-futuristic-tales-of-the-here-and-now-2007/001.json
+        series/cory-doctorows-futuristic-tales-of-the-here-and-now-2007/001.md
+      ]
+      expect(written).to all(satisfy { File.exist? File.join(root, it) })
+      expect(YAML.safe_load_file(File.join(root, 'series/saga-2012/001.yml'))['id']).to eq 'metron-31660'
+    end
+
+    it 'removes records written before, so series/ is only what raw/ makes now' do
+      stale = File.join root, 'series', 'gone-1999', '001.yml'
+      FileUtils.mkdir_p File.dirname(stale)
+      File.write stale, "id: metron-1\n"
+
+      local.write_records
+
+      expect(File).not_to exist stale
+    end
+
+    it 'leaves raw/ alone' do
+      local.write_records
+
+      expect(File).to exist File.join(root, 'raw', 'metron', 'issue', '31660.json')
+    end
+  end
+
   describe '#issue_at' do
     subject(:local) { described_class.new root: fixture_path('root') }
 

@@ -34,9 +34,9 @@ updated = issue.with_blanks_filled_from found
 ```
 
 - `matches` needs a Series and a Number. It finds every saved issue with that number in a series whose name contains the issue's series, ignoring case and leading zeros, from every provider.
-- A match's ID is its provider and the provider's own ID, such as `metron-31660`. Its details name the provider, such as "Metron · Cover date 2012-03-01".
-- `issue` reads the saved issue as the provider's own gem reads it. A Comic Vine issue is read with its saved volume.
-- `issue_at` reads the saved issue whose page on its provider's site is a URL, or is `nil`.
+- Metron's issues give their Comic Vine and GCD IDs. When those issues are saved too, they're linked: one match, with Metron's ID, such as `metron-31660`, and details naming every provider, such as "Metron, Grand Comics Database · Cover date 2012-03-01". An issue nothing links to is its own match, with its provider's ID, such as `comic_vine-140529`.
+- `issue` reads each linked issue as its provider's own gem reads it, and merges them: Metron's details, with blanks filled from Comic Vine's, then the GCD's. Any linked issue's ID gives the same merged issue. A Comic Vine issue is read with its saved volume.
+- `issue_at` reads the saved issue whose page on any linked provider's site is a URL, merged, or is `nil`.
 - A match ID that isn't one of comicinfo-local's raises `ComicInfo::Local::InvalidIssueIDError`, and one never saved raises `ComicInfo::Local::NotSavedError`.
 
 ## Where it's saved
@@ -59,6 +59,26 @@ raw/grand_comics_database/issue/911609.json
 ```
 
 A search is named by its parameters, or by their SHA-256 digest when that's too long for a file name. API keys are never saved.
+
+`local.write_records` writes each issue's merged record beside them, as YAML, JSON and Markdown with YAML front matter:
+
+```
+series/saga-2012/001.yml
+series/saga-2012/001.json
+series/saga-2012/001.md
+```
+
+The folder is the series made safe for a file name, with the year it began when a provider says. A record has the preferred provider's ID, every linked ID, each provider's page, and each field's merged value with what each provider said:
+
+```yaml
+fields:
+  colorist:
+    value: Fiona Staples
+    sources:
+      grand_comics_database: Fiona Staples
+```
+
+`series/` is made again from `raw/` each time, so what's in it is removed first. Don't edit it by hand.
 
 ## Credit
 
