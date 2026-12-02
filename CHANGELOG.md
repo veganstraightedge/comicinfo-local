@@ -9,3 +9,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - The gem's scaffolding: `ComicInfo::Local`, scripts, RSpec and RuboCop
+- `ComicInfo::Local::Store#read`: an API response saved under a root folder, in `raw/<provider>/<resource>/<id>.json`, as a `ComicInfo::Local::Response` with its `url`, `fetched_at` and `body`

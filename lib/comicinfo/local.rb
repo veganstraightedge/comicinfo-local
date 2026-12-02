@@ -1,3 +1,4 @@
+require_relative 'local/store'
 require_relative 'local/version'
 
 module ComicInfo
