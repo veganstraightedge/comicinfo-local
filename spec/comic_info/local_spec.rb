@@ -93,6 +93,16 @@ RSpec.describe ComicInfo::Local do
       expect(match.site_url).to eq 'https://metron.cloud/issue/saga-2012-1/'
     end
 
+    it 'is a saved Comic Vine issue, with its volume' do
+      issue = ComicInfo.load fixture_path('futuristic_tales_1.xml')
+      match = local.matches(issue).first
+
+      expect(match.id).to eq 'comic_vine-140529'
+      expect(match.heading).to eq "Cory Doctorow's Futuristic Tales of the Here and Now (2007) #1"
+      expect(match.cover_date).to eq '2007-10-01'
+      expect(match.details).to eq 'Comic Vine · Cover date 2007-10-01'
+    end
+
     it 'ignores case in the series and leading zeros in the number' do
       issue = ComicInfo.load fixture_path('saga_001_lowercase.xml')
 
@@ -125,6 +135,16 @@ RSpec.describe ComicInfo::Local do
       expect(found.number).to eq '1'
       expect(found.title).to eq 'Chapter One'
       expect(found.year).to eq 2012
+    end
+
+    it 'is a saved Comic Vine issue, read with its saved volume as comicinfo-comic_vine reads it' do
+      match = ComicInfo::Match.new id: 'comic_vine-140529', heading: 'Futuristic Tales #1', series: 'Futuristic Tales'
+      found = local.issue match
+
+      expect(found.series).to eq "Cory Doctorow's Futuristic Tales of the Here and Now"
+      expect(found.title).to eq "Anda's Game"
+      expect(found.publisher).to eq 'IDW Publishing'
+      expect(found.count).to eq 1
     end
 
     it 'raises when the issue was never saved' do

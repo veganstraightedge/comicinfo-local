@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The gem's scaffolding: `ComicInfo::Local`, scripts, RSpec and RuboCop
 - `ComicInfo::Local.new(root:)`: the folder responses are saved in. Without one, it's `COMICINFO_LOCAL_ROOT`, or else `comicinfo-local` in `XDG_DATA_HOME`, or else in `~/.local/share`
 - `ComicInfo::Local#recorder(provider)`: saves what a provider answers under the root, for its adapter gem's `recorder:` argument
-- `ComicInfo::Local#issue(match)`: a saved issue, as a `ComicInfo::Issue` read as its provider's gem reads it, for a match ID such as `metron-31660`. Metron only, so far
+- `ComicInfo::Local#issue(match)`: a saved issue, as a `ComicInfo::Issue` read as its provider's gem reads it, for a match ID such as `metron-31660` or `comic_vine-140529`. A Comic Vine issue is read with its saved volume, for its publisher, start year and issue count
 - `ComicInfo::Local#matches(issue)`: each saved issue with the issue's number in a series whose name contains its series, ignoring case and leading zeros, ranked by `issue.rank`. Each match's details credit its provider
 - `ComicInfo::Local#missing_details(issue)`: asks for a Series and a Number when either is blank
 - `ComicInfo::Local#name` and `#home_url`: "comicinfo-local" and its GitHub page

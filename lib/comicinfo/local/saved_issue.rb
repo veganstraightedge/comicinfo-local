@@ -5,7 +5,8 @@ module ComicInfo
     class SavedIssue
       # Each provider's name, for the credit
       PROVIDER_NAMES = {
-        'metron' => 'Metron'
+        'comic_vine' => 'Comic Vine',
+        'metron'     => 'Metron'
       }.freeze
 
       attr_reader :id, :provider
@@ -28,7 +29,8 @@ module ComicInfo
       # Everything the provider said about the issue, as a ComicInfo::Issue
       def issue
         @issue ||= case provider
-                   when 'metron' then Metron::FoundIssue.new(issue: body).to_issue
+                   when 'comic_vine' then comic_vine_issue
+                   when 'metron'     then Metron::FoundIssue.new(issue: body).to_issue
                    end
       end
 
@@ -67,8 +69,26 @@ module ComicInfo
       # The cover date as the provider writes it, usually "2012-03-01"
       def cover_date
         case provider
-        when 'metron' then present body[:cover_date]
+        when 'comic_vine' then present body.dig(:results, :cover_date)
+        when 'metron'     then present body[:cover_date]
         end
+      end
+
+      # A Comic Vine issue, as comicinfo-comic_vine reads it with its volume
+      def comic_vine_issue
+        ComicVine::FoundIssue.new(issue: body[:results], volume: comic_vine_volume).to_issue
+      end
+
+      # Comic Vine's saved detail for the issue's volume, or nothing when it wasn't saved.
+      #
+      # Comic Vine's issue detail names its volume, but its publisher, start year and issue count are
+      # in the volume's own detail.
+      def comic_vine_volume
+        volume_id = body.dig(:results, :volume, :id)
+        key       = Key.new(provider:, resource: 'volume', id: volume_id)
+        saved     = store.read(key:) if volume_id
+
+        saved&.body&.dig(:results) || {}
       end
 
       # The text, trimmed, or nil when it's blank
