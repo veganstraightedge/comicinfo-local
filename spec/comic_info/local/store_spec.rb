@@ -5,7 +5,8 @@ RSpec.describe ComicInfo::Local::Store do
 
   describe '#read' do
     it 'reads a saved response' do
-      response = store.read provider: 'metron', resource: 'issue', id: 31_660
+      key      = ComicInfo::Local::Key.new provider: 'metron', resource: 'issue', id: 31_660
+      response = store.read(key:)
 
       expect(response.url).to eq 'https://metron.cloud/api/issue/31660/'
       expect(response.fetched_at).to eq Time.utc(2026, 12, 1, 17)
@@ -13,7 +14,8 @@ RSpec.describe ComicInfo::Local::Store do
     end
 
     it 'is nil when nothing was saved' do
-      response = store.read provider: 'metron', resource: 'issue', id: 1
+      key      = ComicInfo::Local::Key.new provider: 'metron', resource: 'issue', id: 1
+      response = store.read(key:)
 
       expect(response).to be_nil
     end
@@ -21,6 +23,7 @@ RSpec.describe ComicInfo::Local::Store do
 
   describe '#write' do
     let(:root) { Dir.mktmpdir }
+    let(:key)  { ComicInfo::Local::Key.new provider: 'comic_vine', resource: 'volume', id: 4050 }
 
     after { FileUtils.remove_entry root }
 
@@ -29,9 +32,9 @@ RSpec.describe ComicInfo::Local::Store do
                                                 fetched_at: Time.utc(2026, 12, 1, 18),
                                                 url:        'https://comicvine.gamespot.com/api/volume/4050-4050/'
 
-      store.write(provider: 'comic_vine', resource: 'volume', id: 4050, response:)
+      store.write(key:, response:)
 
-      expect(store.read(provider: 'comic_vine', resource: 'volume', id: 4050)).to eq response
+      expect(store.read(key:)).to eq response
     end
 
     it 'saves it as JSON in raw/<provider>/<resource>/<id>.json' do
@@ -39,7 +42,7 @@ RSpec.describe ComicInfo::Local::Store do
                                                 fetched_at: Time.utc(2026, 12, 1, 18),
                                                 url:        'https://comicvine.gamespot.com/api/volume/4050-4050/'
 
-      store.write(provider: 'comic_vine', resource: 'volume', id: 4050, response:)
+      store.write(key:, response:)
 
       saved = JSON.parse File.read(File.join(root, 'raw', 'comic_vine', 'volume', '4050.json'))
 
