@@ -13,3 +13,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ComicInfo::Local::Store#write(key:, response:)`: saves a response there, as pretty JSON, replacing what was saved before
 - `ComicInfo::Local::Key`: a provider, resource and ID, such as Metron's issue 31660
 - `ComicInfo::Local::SearchKey`: a provider, resource and search parameters, saved in `raw/<provider>/<resource>/search/`, named by the sorted, escaped parameters, or by their SHA-256 digest when that's longer than 200 bytes
+- `ComicInfo::Local::MetronURL`: where a Metron API response is saved, one issue or a search for issues, read from the end of its URL's path so any base URL works
