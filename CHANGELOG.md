@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ComicInfo::Local#missing_details(issue)`: asks for a Series and a Number when either is blank
 - `ComicInfo::Local#name` and `#home_url`: "comicinfo-local" and its GitHub page
 - `ComicInfo::Local::Record#path`: where an issue's merged record is written, such as `series/saga-2012/001`: the series made safe for a folder with the year it began, then the number zero-padded
+- `ComicInfo::Local::Record#to_h`: an issue's merged record: the preferred provider's ID, every linked ID, each provider's name and page, and each filled field's merged value with what each provider said
 - `ComicInfo::Local::Store#ids`: the IDs saved for a provider's resource, searches left out
 - `ComicInfo::Local::InvalidIssueIDError` and `ComicInfo::Local::NotSavedError`: a match ID that isn't a provider and its ID, or an issue that was never saved
 - `ComicInfo::Local::Store#read(key:)`: an API response saved under a root folder, in `raw/<provider>/<resource>/<id>.json`, as a `ComicInfo::Local::Response` with its `url`, `fetched_at` and `body`
