@@ -1,5 +1,6 @@
 require_relative 'local/key'
 require_relative 'local/metron_url'
+require_relative 'local/recorder'
 require_relative 'local/search_key'
 require_relative 'local/store'
 require_relative 'local/version'
