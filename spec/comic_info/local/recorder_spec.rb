@@ -35,6 +35,16 @@ RSpec.describe ComicInfo::Local::Recorder do
     end
   end
 
+  it 'saves what Comic Vine answers' do
+    recorder = described_class.new(provider: 'comic_vine', store:)
+
+    recorder.record url: 'https://comicvine.gamespot.com/api/issue/4000-140529/?format=json', body: { status_code: 1 }
+
+    key = ComicInfo::Local::Key.new provider: 'comic_vine', resource: 'issue', id: '140529'
+
+    expect(store.read(key:).body).to eq status_code: 1
+  end
+
   it 'refuses a provider it does not know' do
     expect { described_class.new provider: 'marvel', store: }.to raise_error ArgumentError, 'Unknown provider: marvel'
   end
