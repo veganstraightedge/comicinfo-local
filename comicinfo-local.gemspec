@@ -55,4 +55,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'comicinfo-comic_vine', '>= 0.2'
   spec.add_dependency 'comicinfo-grand_comics_database', '>= 0.2'
   spec.add_dependency 'comicinfo-metron', '>= 0.2'
+  spec.add_dependency 'ostruct', '~> 0.6' # stringex requires it; no longer a default gem since Ruby 4.0
+  spec.add_dependency 'stringex', '~> 2.8'
 end
