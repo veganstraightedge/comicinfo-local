@@ -1,7 +1,5 @@
-# frozen_string_literal: true
-
-module Comicinfo
-  module Local
-    VERSION = "0.1.0"
+module ComicInfo
+  class Local
+    VERSION = '0.1.0'.freeze
   end
 end

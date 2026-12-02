@@ -1,10 +1,7 @@
-# frozen_string_literal: true
+require_relative 'local/version'
 
-require_relative "local/version"
-
-module Comicinfo
-  module Local
-    class Error < StandardError; end
-    # Your code goes here...
+module ComicInfo
+  # Looks up comic details saved on disk from Metron, Comic Vine and the Grand Comics Database
+  class Local # rubocop:disable Lint/EmptyClass -- empty until the first lookup lands
   end
 end
