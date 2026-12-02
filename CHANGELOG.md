@@ -12,3 +12,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ComicInfo::Local::Store#read(key:)`: an API response saved under a root folder, in `raw/<provider>/<resource>/<id>.json`, as a `ComicInfo::Local::Response` with its `url`, `fetched_at` and `body`
 - `ComicInfo::Local::Store#write(key:, response:)`: saves a response there, as pretty JSON, replacing what was saved before
 - `ComicInfo::Local::Key`: a provider, resource and ID, such as Metron's issue 31660
+- `ComicInfo::Local::SearchKey`: a provider, resource and search parameters, saved in `raw/<provider>/<resource>/search/`, named by the sorted, escaped parameters, or by their SHA-256 digest when that's longer than 200 bytes
