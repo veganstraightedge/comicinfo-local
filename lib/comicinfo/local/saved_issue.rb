@@ -34,8 +34,10 @@ module ComicInfo
       end
 
       # The issue as a match, for a person to pick. ComicInfo::Local::LinkedIssues gives its details.
+      #
+      # It's headed with the year the series began, as the providers head theirs, such as Saga (2012) #1.
       def match
-        year     = issue.year.positive? ? " (#{issue.year})" : ''
+        year     = series_start_year ? " (#{series_start_year})" : ''
         title    = present issue.title
         site_url = issue.web_links.first
 
