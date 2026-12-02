@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'json'
 require 'time'
 require_relative 'response'
@@ -19,6 +20,16 @@ module ComicInfo
         fetched_at = Time.iso8601 saved[:fetched_at]
 
         Response.new body: saved[:body], fetched_at:, url: saved[:url]
+      end
+
+      # Saves response as the provider's resource with id, replacing what was saved before
+      def write provider:, resource:, id:, response:
+        path       = path_for(provider:, resource:, id:)
+        fetched_at = response.fetched_at.utc.iso8601
+        saved      = { body: response.body, fetched_at:, url: response.url }
+
+        FileUtils.mkdir_p File.dirname(path)
+        File.write path, "#{JSON.pretty_generate saved}\n"
       end
 
       private

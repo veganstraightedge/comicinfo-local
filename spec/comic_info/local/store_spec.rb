@@ -18,4 +18,34 @@ RSpec.describe ComicInfo::Local::Store do
       expect(response).to be_nil
     end
   end
+
+  describe '#write' do
+    let(:root) { Dir.mktmpdir }
+
+    after { FileUtils.remove_entry root }
+
+    it 'saves a response to be read later' do
+      response = ComicInfo::Local::Response.new body:       { id: 4050, name: 'X-23' },
+                                                fetched_at: Time.utc(2026, 12, 1, 18),
+                                                url:        'https://comicvine.gamespot.com/api/volume/4050-4050/'
+
+      store.write(provider: 'comic_vine', resource: 'volume', id: 4050, response:)
+
+      expect(store.read(provider: 'comic_vine', resource: 'volume', id: 4050)).to eq response
+    end
+
+    it 'saves it as JSON in raw/<provider>/<resource>/<id>.json' do
+      response = ComicInfo::Local::Response.new body:       { id: 4050 },
+                                                fetched_at: Time.utc(2026, 12, 1, 18),
+                                                url:        'https://comicvine.gamespot.com/api/volume/4050-4050/'
+
+      store.write(provider: 'comic_vine', resource: 'volume', id: 4050, response:)
+
+      saved = JSON.parse File.read(File.join(root, 'raw', 'comic_vine', 'volume', '4050.json'))
+
+      expect(saved).to eq 'body'       => { 'id' => 4050 },
+                          'fetched_at' => '2026-12-01T18:00:00Z',
+                          'url'        => 'https://comicvine.gamespot.com/api/volume/4050-4050/'
+    end
+  end
 end

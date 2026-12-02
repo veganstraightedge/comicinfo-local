@@ -1,4 +1,6 @@
 require 'comicinfo/local'
+require 'fileutils'
+require 'tmpdir'
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
