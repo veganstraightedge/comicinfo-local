@@ -6,6 +6,13 @@ PATH
       nokogiri (>= 1.19.7)
 
 PATH
+  remote: ../comicinfo-grand_comics_database
+  specs:
+    comicinfo-grand_comics_database (0.2.0)
+      comicinfo (>= 2.3)
+      nokogiri (>= 1.19.7)
+
+PATH
   remote: ../comicinfo-metron
   specs:
     comicinfo-metron (0.2.0)
@@ -18,6 +25,7 @@ PATH
     comicinfo-local (0.1.0)
       comicinfo (>= 2.3)
       comicinfo-comic_vine (>= 0.2)
+      comicinfo-grand_comics_database (>= 0.2)
       comicinfo-metron (>= 0.2)
 
 GEM
@@ -147,6 +155,7 @@ PLATFORMS
 
 DEPENDENCIES
   comicinfo-comic_vine!
+  comicinfo-grand_comics_database!
   comicinfo-local!
   comicinfo-metron!
   irb
@@ -162,6 +171,7 @@ CHECKSUMS
   bundler (4.1.0) sha256=d7b7a797b988e544a0677a9c6ed78146f2f63d05ae1af8bc7d9426cf88b46377
   comicinfo (2.3.0) sha256=b791c6734c354e456f0176c9ed295e07c31e994d75da140dff651287c23bc5bf
   comicinfo-comic_vine (0.2.0)
+  comicinfo-grand_comics_database (0.2.0)
   comicinfo-local (0.1.0)
   comicinfo-metron (0.2.0)
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962

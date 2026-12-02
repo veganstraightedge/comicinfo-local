@@ -81,7 +81,7 @@ RSpec.describe ComicInfo::Local do
       issue   = ComicInfo.load fixture_path('saga_1.xml')
       matches = local.matches issue
 
-      expect(matches.map(&:id)).to eq %w[metron-31660]
+      expect(matches.map(&:id)).to eq %w[metron-31660 grand_comics_database-911609]
       match = matches.first
       expect(match).to be_a ComicInfo::Match
       expect(match.heading).to eq 'Saga (2012) #1'
@@ -103,10 +103,21 @@ RSpec.describe ComicInfo::Local do
       expect(match.details).to eq 'Comic Vine · Cover date 2007-10-01'
     end
 
+    it 'is a saved Grand Comics Database issue' do
+      issue = ComicInfo.load fixture_path('saga_1.xml')
+      match = local.matches(issue).last
+
+      expect(match.id).to eq 'grand_comics_database-911609'
+      expect(match.heading).to eq 'Saga (2012) #1'
+      expect(match.cover_date).to eq '2012-03'
+      expect(match.details).to eq 'Grand Comics Database · Cover date 2012-03'
+      expect(match.site_url).to eq 'https://www.comics.org/issue/911609/'
+    end
+
     it 'ignores case in the series and leading zeros in the number' do
       issue = ComicInfo.load fixture_path('saga_001_lowercase.xml')
 
-      expect(local.matches(issue).map(&:id)).to eq %w[metron-31660]
+      expect(local.matches(issue).map(&:id)).to eq %w[metron-31660 grand_comics_database-911609]
     end
 
     it 'is nothing when no saved issue has the number' do
@@ -145,6 +156,15 @@ RSpec.describe ComicInfo::Local do
       expect(found.title).to eq "Anda's Game"
       expect(found.publisher).to eq 'IDW Publishing'
       expect(found.count).to eq 1
+    end
+
+    it 'is a saved Grand Comics Database issue, read as comicinfo-grand_comics_database reads it' do
+      match = ComicInfo::Match.new id: 'grand_comics_database-911609', heading: 'Saga #1', series: 'Saga'
+      found = local.issue match
+
+      expect(found.series).to eq 'Saga'
+      expect(found.number).to eq '1'
+      expect(found.web_links).to eq ['https://www.comics.org/issue/911609/']
     end
 
     it 'raises when the issue was never saved' do

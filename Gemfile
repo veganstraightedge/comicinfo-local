@@ -4,8 +4,9 @@ source 'https://rubygems.org'
 gemspec
 
 # The adapters' recorder: argument isn't released yet
-gem 'comicinfo-comic_vine', path: '../comicinfo-comic_vine'
-gem 'comicinfo-metron',     path: '../comicinfo-metron'
+gem 'comicinfo-comic_vine',            path: '../comicinfo-comic_vine'
+gem 'comicinfo-grand_comics_database', path: '../comicinfo-grand_comics_database'
+gem 'comicinfo-metron',                path: '../comicinfo-metron'
 
 gem 'irb'
 gem 'rake'

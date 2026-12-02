@@ -27,7 +27,7 @@ RSpec.describe ComicInfo::Local::Store do
     end
 
     it 'is nothing when none is saved' do
-      expect(store.ids(provider: 'grand_comics_database', resource: 'issue')).to be_empty
+      expect(store.ids(provider: 'metron', resource: 'series')).to be_empty
     end
   end
 

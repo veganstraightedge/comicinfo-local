@@ -5,8 +5,9 @@ module ComicInfo
     class SavedIssue
       # Each provider's name, for the credit
       PROVIDER_NAMES = {
-        'comic_vine' => 'Comic Vine',
-        'metron'     => 'Metron'
+        'comic_vine'            => 'Comic Vine',
+        'grand_comics_database' => 'Grand Comics Database',
+        'metron'                => 'Metron'
       }.freeze
 
       attr_reader :id, :provider
@@ -29,8 +30,9 @@ module ComicInfo
       # Everything the provider said about the issue, as a ComicInfo::Issue
       def issue
         @issue ||= case provider
-                   when 'comic_vine' then comic_vine_issue
-                   when 'metron'     then Metron::FoundIssue.new(issue: body).to_issue
+                   when 'comic_vine'            then comic_vine_issue
+                   when 'grand_comics_database' then GrandComicsDatabase::FoundIssue.new(id:, issue: body).to_issue
+                   when 'metron'                then Metron::FoundIssue.new(issue: body).to_issue
                    end
       end
 
@@ -69,9 +71,15 @@ module ComicInfo
       # The cover date as the provider writes it, usually "2012-03-01"
       def cover_date
         case provider
-        when 'comic_vine' then present body.dig(:results, :cover_date)
-        when 'metron'     then present body[:cover_date]
+        when 'comic_vine'            then present body.dig(:results, :cover_date)
+        when 'grand_comics_database' then key_date
+        when 'metron'                then present body[:cover_date]
         end
+      end
+
+      # The GCD's key date without its unknown parts, so 2012-03-00 is 2012-03
+      def key_date
+        present(body[:key_date])&.sub(/(-00)+\z/, '')
       end
 
       # A Comic Vine issue, as comicinfo-comic_vine reads it with its volume

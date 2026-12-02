@@ -1,5 +1,6 @@
 require 'comicinfo'
 require 'comicinfo/comic_vine'
+require 'comicinfo/grand_comics_database'
 require 'comicinfo/metron'
 require_relative 'local/comic_vine_url'
 require_relative 'local/errors'

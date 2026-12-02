@@ -53,5 +53,6 @@ Gem::Specification.new do |spec|
   # Runtime dependencies
   spec.add_dependency 'comicinfo', '>= 2.3'
   spec.add_dependency 'comicinfo-comic_vine', '>= 0.2'
+  spec.add_dependency 'comicinfo-grand_comics_database', '>= 0.2'
   spec.add_dependency 'comicinfo-metron', '>= 0.2'
 end
