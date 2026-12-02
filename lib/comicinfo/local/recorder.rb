@@ -7,9 +7,9 @@ module ComicInfo
     #
     #   recorder = ComicInfo::Local::Recorder.new provider: 'metron', store: store
     #   metron   = ComicInfo::Metron.new token:, user_agent:, recorder:
+    #
+    # ComicInfo::Local#recorder makes one saving under its root.
     class Recorder
-      PROVIDERS = %w[metron].freeze
-
       def initialize provider:, store:
         raise ArgumentError, "Unknown provider: #{provider}" unless PROVIDERS.include? provider
 

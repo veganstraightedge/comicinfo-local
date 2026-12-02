@@ -3,6 +3,9 @@ source 'https://rubygems.org'
 # Specify your gem's dependencies in comicinfo-local.gemspec
 gemspec
 
+# The adapters' recorder: argument isn't released yet
+gem 'comicinfo-metron', path: '../comicinfo-metron'
+
 gem 'irb'
 gem 'rake'
 gem 'rspec'
