@@ -71,6 +71,17 @@ module ComicInfo
       saved.issue
     end
 
+    # The saved issue whose page on its provider's site is url, as a ComicInfo::Issue, or nil when
+    # no saved issue has that page. A trailing slash is ignored.
+    def issue_at url
+      page  = url.to_s.strip.delete_suffix '/'
+      saved = saved_issues.find do |saved_issue|
+        saved_issue.issue.web_links.any? { it.delete_suffix('/') == page }
+      end
+
+      saved&.issue
+    end
+
     private
 
     attr_reader :store

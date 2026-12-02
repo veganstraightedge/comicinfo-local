@@ -134,6 +134,27 @@ RSpec.describe ComicInfo::Local do
     end
   end
 
+  describe '#issue_at' do
+    subject(:local) { described_class.new root: fixture_path('root') }
+
+    it 'is the saved issue whose page is the URL' do
+      expect(local.issue_at('https://metron.cloud/issue/saga-2012-1/').title).to eq 'Chapter One'
+      expect(local.issue_at('https://www.comics.org/issue/911609/').series).to eq 'Saga'
+
+      comic_vine_page = 'https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/'
+      expect(local.issue_at(comic_vine_page).title).to eq "Anda's Game"
+    end
+
+    it 'ignores a missing trailing slash' do
+      expect(local.issue_at('https://www.comics.org/issue/911609').series).to eq 'Saga'
+    end
+
+    it 'is nil for a page whose issue was never saved, or any other URL' do
+      expect(local.issue_at('https://www.comics.org/issue/1/')).to be_nil
+      expect(local.issue_at('not a URL')).to be_nil
+    end
+  end
+
   describe '#issue' do
     subject(:local) { described_class.new root: fixture_path('root') }
 
