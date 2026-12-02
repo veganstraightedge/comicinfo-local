@@ -21,6 +21,16 @@ RSpec.describe ComicInfo::Local::Store do
     end
   end
 
+  describe '#ids' do
+    it 'is the ID of each response saved for a provider’s resource, searches left out' do
+      expect(store.ids(provider: 'metron', resource: 'issue')).to eq %w[31660]
+    end
+
+    it 'is nothing when none is saved' do
+      expect(store.ids(provider: 'comic_vine', resource: 'issue')).to be_empty
+    end
+  end
+
   describe '#write' do
     let(:root) { Dir.mktmpdir }
     let(:key)  { ComicInfo::Local::Key.new provider: 'comic_vine', resource: 'volume', id: 4050 }

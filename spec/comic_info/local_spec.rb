@@ -3,6 +3,13 @@ RSpec.describe ComicInfo::Local do
     expect(ComicInfo::Local::VERSION).not_to be_nil
   end
 
+  it 'is credited as comicinfo-local' do
+    local = described_class.new root: '/tmp/comics'
+
+    expect(local.name).to eq 'comicinfo-local'
+    expect(local.home_url).to eq 'https://github.com/veganstraightedge/comicinfo-local'
+  end
+
   describe '#root' do
     it 'is the root it was given' do
       local = described_class.new root: '/tmp/comics', environment: { 'COMICINFO_LOCAL_ROOT' => '/tmp/elsewhere' }
@@ -46,6 +53,63 @@ RSpec.describe ComicInfo::Local do
       local.recorder('metron').record url: 'https://metron.cloud/api/issue/31660/', body: { id: 31_660 }
 
       expect(File).to exist File.join(root, 'raw', 'metron', 'issue', '31660.json')
+    end
+  end
+
+  describe '#missing_details' do
+    subject(:local) { described_class.new root: fixture_path('root') }
+
+    it 'is nothing when the issue has a series and a number' do
+      issue = ComicInfo.load fixture_path('saga_1.xml')
+
+      expect(local.missing_details(issue)).to be_nil
+    end
+
+    it 'asks for a series and a number when either is blank' do
+      no_series = ComicInfo.load fixture_path('number_only.xml')
+      no_number = ComicInfo.load fixture_path('series_only.xml')
+
+      expect(local.missing_details(no_series)).to eq 'comicinfo-local needs a Series and a Number to search for.'
+      expect(local.missing_details(no_number)).to eq 'comicinfo-local needs a Series and a Number to search for.'
+    end
+  end
+
+  describe '#matches' do
+    subject(:local) { described_class.new root: fixture_path('root') }
+
+    it 'is each saved issue with the number in a series named like the issue’s' do
+      issue   = ComicInfo.load fixture_path('saga_1.xml')
+      matches = local.matches issue
+
+      expect(matches.map(&:id)).to eq %w[metron-31660]
+      match = matches.first
+      expect(match).to be_a ComicInfo::Match
+      expect(match.heading).to eq 'Saga (2012) #1'
+      expect(match.series).to eq 'Saga'
+      expect(match.number).to eq '1'
+      expect(match.title).to eq 'Chapter One'
+      expect(match.cover_date).to eq '2012-03-01'
+      expect(match.details).to eq 'Metron · Cover date 2012-03-01'
+      expect(match.site_url).to eq 'https://metron.cloud/issue/saga-2012-1/'
+    end
+
+    it 'ignores case in the series and leading zeros in the number' do
+      issue = ComicInfo.load fixture_path('saga_001_lowercase.xml')
+
+      expect(local.matches(issue).map(&:id)).to eq %w[metron-31660]
+    end
+
+    it 'is nothing when no saved issue has the number' do
+      issue = ComicInfo.load fixture_path('saga_2.xml')
+
+      expect(local.matches(issue)).to be_empty
+    end
+
+    it 'is nothing when nothing is saved' do
+      issue = ComicInfo.load fixture_path('saga_1.xml')
+      empty = described_class.new root: File.join(Dir.tmpdir, 'comicinfo-local-nothing-saved')
+
+      expect(empty.matches(issue)).to be_empty
     end
   end
 

@@ -22,6 +22,13 @@ module ComicInfo
         Response.new body: saved[:body], fetched_at:, url: saved[:url]
       end
 
+      # The ID of each response saved for the provider's resource, sorted. Searches aren't included.
+      def ids provider:, resource:
+        pattern = File.join root, 'raw', provider, resource, '*.json'
+
+        Dir.glob(pattern).map { File.basename it, '.json' }.sort
+      end
+
       # Saves response at key, replacing what was saved before
       def write key:, response:
         path       = path_for key
