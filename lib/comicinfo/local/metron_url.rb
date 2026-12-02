@@ -24,7 +24,7 @@ module ComicInfo
         return Key.new(provider: PROVIDER, resource:, id:) if resource == 'issue' && id&.match?(/\A\d+\z/)
         return unless segments.last == 'issue'
 
-        SearchKey.new provider: PROVIDER, resource: 'issue', parameters:
+        SearchKey.new(provider: PROVIDER, resource: 'issue', parameters:)
       end
 
       private
