@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - The gem's scaffolding: `ComicInfo::Local`, scripts, RSpec and RuboCop
+- `ComicInfo::Local.new(root:)`: the folder responses are saved in. Without one, it's `COMICINFO_LOCAL_ROOT`, or else `comicinfo-local` in `XDG_DATA_HOME`, or else in `~/.local/share`
 - `ComicInfo::Local::Store#read(key:)`: an API response saved under a root folder, in `raw/<provider>/<resource>/<id>.json`, as a `ComicInfo::Local::Response` with its `url`, `fetched_at` and `body`
 - `ComicInfo::Local::Store#write(key:, response:)`: saves a response there, as pretty JSON, replacing what was saved before
 - `ComicInfo::Local::Key`: a provider, resource and ID, such as Metron's issue 31660
