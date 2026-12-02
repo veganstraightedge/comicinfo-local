@@ -12,15 +12,18 @@ module ComicInfo
 
       # - provider: whose answer it is, such as metron
       # - id: the provider's own ID for the issue
-      # - body: the provider's response, parsed
-      def initialize provider:, id:, body:
-        @body     = body
+      # - store: where the provider's responses are saved
+      def initialize provider:, id:, store:
         @id       = id
         @provider = provider
+        @store    = store
       end
 
       # The ID comicinfo-local's matches have, such as metron-31660
       def local_id = "#{provider}-#{id}"
+
+      # Whether the provider's answer about the issue is saved
+      def saved? = !response.nil?
 
       # Everything the provider said about the issue, as a ComicInfo::Issue
       def issue
@@ -48,7 +51,18 @@ module ComicInfo
 
       private
 
-      attr_reader :body
+      attr_reader :store
+
+      # The provider's saved response about the issue, or nil
+      def response
+        return @response if defined? @response
+
+        key       = Key.new(provider:, resource: 'issue', id:)
+        @response = store.read(key:)
+      end
+
+      # The provider's saved response, parsed
+      def body = response.body
 
       # The cover date as the provider writes it, usually "2012-03-01"
       def cover_date

@@ -61,11 +61,10 @@ module ComicInfo
     def issue match
       provider, id = provider_and_id match.id
 
-      key   = Key.new(provider:, resource: 'issue', id:)
-      saved = store.read(key:)
-      raise NotSavedError, match.id unless saved
+      saved = SavedIssue.new(provider:, id:, store:)
+      raise NotSavedError, match.id unless saved.saved?
 
-      SavedIssue.new(provider:, id:, body: saved.body).issue
+      saved.issue
     end
 
     private
@@ -76,10 +75,7 @@ module ComicInfo
     def saved_issues
       PROVIDERS.flat_map do |provider|
         store.ids(provider:, resource: 'issue').map do |id|
-          key   = Key.new(provider:, resource: 'issue', id:)
-          saved = store.read(key:)
-
-          SavedIssue.new(provider:, id:, body: saved.body)
+          SavedIssue.new(provider:, id:, store:)
         end
       end
     end
